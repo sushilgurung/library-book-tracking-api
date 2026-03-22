@@ -1,0 +1,85 @@
+### Library Book Tracking API - Sample Requests
+
+# Variables
+@baseUrl = https://localhost:5001
+@memberId1 = a0000000-0000-0000-0000-000000000001
+@memberId2 = a0000000-0000-0000-0000-000000000002
+@memberId3 = a0000000-0000-0000-0000-000000000003
+
+### Health Check (if implemented)
+GET {{baseUrl}}/health
+
+### 1. Get All Books
+# Returns all books with their availability status
+GET {{baseUrl}}/api/books
+Accept: application/json
+
+### 2. Get Member's Checked Out Books - Member 1
+# Returns all books currently checked out by John Doe
+GET {{baseUrl}}/api/members/{{memberId1}}/checked-out-books
+Accept: application/json
+
+### 3. Get Member's Checked Out Books - Member 2
+# Returns all books currently checked out by Jane Smith
+GET {{baseUrl}}/api/members/{{memberId2}}/checked-out-books
+Accept: application/json
+
+### 4. Get Member's Checked Out Books - Non-existent Member
+# Should return 404 Not Found
+GET {{baseUrl}}/api/members/b0000000-0000-0000-0000-000000000099/checked-out-books
+Accept: application/json
+
+### 5. Checkout a Book - Clean Architecture
+# Member 1 checks out "Clean Architecture"
+POST {{baseUrl}}/api/checkouts
+Content-Type: application/json
+
+{
+  "isbn": "978-0-13-468599-1",
+  "memberId": "{{memberId1}}"
+}
+
+### 6. Checkout a Book - Clean Code
+# Member 2 checks out "Clean Code"
+POST {{baseUrl}}/api/checkouts
+Content-Type: application/json
+
+{
+  "isbn": "978-0-13-235088-4",
+  "memberId": "{{memberId2}}"
+}
+
+### 7. Checkout Already Checked Out Book (Should Fail)
+# Try to checkout a book that's already checked out
+POST {{baseUrl}}/api/checkouts
+Content-Type: application/json
+
+{
+  "isbn": "978-0-13-468599-1",
+  "memberId": "{{memberId3}}"
+}
+
+### 8. Checkout Non-existent Book (Should Fail)
+# Try to checkout a book that doesn't exist
+POST {{baseUrl}}/api/checkouts
+Content-Type: application/json
+
+{
+  "isbn": "999-9-99-999999-9",
+  "memberId": "{{memberId1}}"
+}
+
+### 9. Checkout with Invalid Member (Should Fail)
+# Try to checkout with a non-existent member
+POST {{baseUrl}}/api/checkouts
+Content-Type: application/json
+
+{
+  "isbn": "978-0-13-468599-1",
+  "memberId": "b0000000-0000-0000-0000-000000000099"
+}
+
+### 10. Verify Books After Checkouts
+# Check that books now show as checked out
+GET {{baseUrl}}/api/books
+Accept: application/json
